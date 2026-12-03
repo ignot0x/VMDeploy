@@ -1,0 +1,9 @@
+# eigene Einstellungen (ISO-Pfad, Passwoerter ...)
+config.local.json
+# Build-Ergebnisse (EXE kommt ueber GitHub Releases)
+VMDeploy.exe
+build/VMDeploy.ico
+dist/
+# eigene Installer gehoeren nicht ins Repo
+Software/Files/*
+!Software/Files/README.txt

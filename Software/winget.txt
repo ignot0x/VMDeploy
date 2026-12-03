@@ -1,0 +1,9 @@
+﻿# winget-Paket-IDs, die ins Template installiert werden (eine pro Zeile, # = Kommentar).
+# IDs finden:  winget search <Name>   oder   https://winstall.app
+7zip.7zip
+Notepad++.Notepad++
+Google.Chrome
+# Mozilla.Firefox
+# Microsoft.VisualStudioCode
+# Microsoft.PowerShell
+# VideoLAN.VLC

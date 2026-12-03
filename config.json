@@ -1,0 +1,33 @@
+{
+  "IsoFolder": "C:\\ISOs",
+  "DataRoot": "C:\\Hyper-V\\VMDeploy",
+  "Locale": {
+    "FallbackUILanguage": "de-DE",
+    "InputLocale": "0807:00000807",
+    "SystemLocale": "de-CH",
+    "UserLocale": "de-CH",
+    "TimeZone": "W. Europe Standard Time"
+  },
+  "Deploy": {
+    "CPU": 4,
+    "MemoryGB": 8,
+    "DynamicMemory": true,
+    "UserName": "Tester",
+    "Password": "Test123!",
+    "AutoLogon": true,
+    "LinkedClone": true,
+    "StartAfterDeploy": true,
+    "OpenConsole": true,
+    "CheckpointWhenReady": true,
+    "ReadyTimeoutMinutes": 20
+  },
+  "Template": {
+    "DiskSizeGB": 127,
+    "CPU": 4,
+    "MemoryGB": 8,
+    "BuildUser": "VMDBuild",
+    "BuildPassword": "VMD-Build!2026",
+    "MaxUpdateRounds": 6,
+    "TimeoutHours": 6
+  }
+}
