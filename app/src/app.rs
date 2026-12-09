@@ -751,7 +751,7 @@ impl VmDeploy {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .child(Icon::new(IconName::LayoutGrid).size_5().text_color(c(0xffffff))),
+                            .child(Icon::new(IconName::LayoutGrid).size_5().text_color(c(theme::ON_ACCENT))),
                     )
                     .child(
                         v_flex()
@@ -1411,7 +1411,7 @@ impl VmDeploy {
                 Level::Error => theme::RED,
                 Level::Warn => theme::AMBER,
                 Level::Ok => theme::GREEN,
-                Level::Info => 0xa9b1c3,
+                Level::Info => 0xc3dbd8,
             };
             body = body.child(div().text_color(c(color)).child(line.clone()));
         }

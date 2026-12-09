@@ -120,7 +120,15 @@ fn main() {
         .run(move |cx| {
             gpui_kit::init(cx);
             theme::apply(cx);
-            let bounds = Bounds::centered(None, size(px(1320.), px(860.)), cx);
+            // So gross, dass das Bereitstellungs-Formular ohne Scrollen Platz hat, aber nie grösser als der Bildschirm.
+            let (max_w, max_h) = cx
+                .primary_display()
+                .map(|d| {
+                    let s = d.bounds().size;
+                    (f32::from(s.width) - 40., f32::from(s.height) - 60.)
+                })
+                .unwrap_or((1440., 1000.));
+            let bounds = Bounds::centered(None, size(px(1440f32.min(max_w)), px(1140f32.min(max_h))), cx);
             let mut options = gpui_kit::component::TitleBar::window_options();
             options.window_bounds = Some(WindowBounds::Windowed(bounds));
             options.window_min_size = Some(size(px(1040.), px(680.)));

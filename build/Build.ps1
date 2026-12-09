@@ -19,11 +19,11 @@ function New-IconPng([int]$s) {
     $path.AddArc(0, 0, 2*$r, 2*$r, 180, 90); $path.AddArc($w-2*$r, 0, 2*$r, 2*$r, 270, 90)
     $path.AddArc($w-2*$r, $w-2*$r, 2*$r, 2*$r, 0, 90); $path.AddArc(0, $w-2*$r, 2*$r, 2*$r, 90, 90); $path.CloseFigure()
     $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Point 0,0), (New-Object System.Drawing.Point $s,$s),
-              [System.Drawing.Color]::FromArgb(124,127,245), [System.Drawing.Color]::FromArgb(79,70,229))
+              [System.Drawing.Color]::FromArgb(255,184,107), [System.Drawing.Color]::FromArgb(224,131,47))
     $g.FillPath($brush, $path)
     # vier "Fenster"-Kacheln = mehrere VMs
     $pad = $s * 0.22; $gap = $s * 0.06; $tile = ($s - 2*$pad - $gap) / 2
-    $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(235,255,255,255))
+    $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(235,18,50,57))
     foreach ($ix in 0,1) { foreach ($iy in 0,1) {
         $g.FillRectangle($white, [float]($pad + $ix*($tile+$gap)), [float]($pad + $iy*($tile+$gap)), [float]$tile, [float]$tile)
     } }
