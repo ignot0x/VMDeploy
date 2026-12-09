@@ -1,11 +1,11 @@
-﻿# Baut VMDeploy.exe (Starter mit Admin-Manifest + Icon) und optional ein Release-ZIP.
+﻿# Baut VMDeploy.exe (Rust/GPUI-App, siehe app\) und optional ein Release-ZIP.
 #   .\build\Build.ps1            -> VMDeploy.exe im Repo-Stamm
 #   .\build\Build.ps1 -Release   -> zusaetzlich dist\VMDeploy-<Version>.zip
-param([switch]$Release, [string]$Version = '1.0.0')
+# Voraussetzungen: Rust (rustup, MSVC-Toolchain) und Visual Studio Build Tools (C++).
+param([switch]$Release, [string]$Version = '2.0.0')
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
-$csc  = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-if (-not (Test-Path $csc)) { throw "C#-Compiler nicht gefunden: $csc" }
+if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw 'cargo nicht gefunden - Rust installieren: https://rustup.rs' }
 Add-Type -AssemblyName System.Drawing
 
 # ---------- Icon erzeugen (ICO mit PNG-Eintraegen 16..256 px)
@@ -19,11 +19,11 @@ function New-IconPng([int]$s) {
     $path.AddArc(0, 0, 2*$r, 2*$r, 180, 90); $path.AddArc($w-2*$r, 0, 2*$r, 2*$r, 270, 90)
     $path.AddArc($w-2*$r, $w-2*$r, 2*$r, 2*$r, 0, 90); $path.AddArc(0, $w-2*$r, 2*$r, 2*$r, 90, 90); $path.CloseFigure()
     $brush = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Point 0,0), (New-Object System.Drawing.Point $s,$s),
-              [System.Drawing.Color]::FromArgb(59,130,246), [System.Drawing.Color]::FromArgb(29,78,216))
+              [System.Drawing.Color]::FromArgb(255,184,107), [System.Drawing.Color]::FromArgb(224,131,47))
     $g.FillPath($brush, $path)
     # vier "Fenster"-Kacheln = mehrere VMs
     $pad = $s * 0.22; $gap = $s * 0.06; $tile = ($s - 2*$pad - $gap) / 2
-    $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(235,255,255,255))
+    $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(235,18,50,57))
     foreach ($ix in 0,1) { foreach ($iy in 0,1) {
         $g.FillRectangle($white, [float]($pad + $ix*($tile+$gap)), [float]($pad + $iy*($tile+$gap)), [float]$tile, [float]$tile)
     } }
@@ -62,24 +62,23 @@ foreach ($p in $pngs) { $bw.Write([byte[]]$p) }
 $bw.Dispose()
 Write-Host "Icon: $ico"
 
-# ---------- EXE kompilieren
+# ---------- EXE kompilieren (kurzer Target-Ordner: lange Pfade brechen den MSVC-Linker)
 $exe = Join-Path $repo 'VMDeploy.exe'
-$src = (Get-Content (Join-Path $repo 'launcher\VMDeploy.Launcher.cs') -Raw) -replace '1\.0\.0\.0', "$Version.0"
-$tmpSrc = Join-Path $env:TEMP 'VMDeploy.Launcher.cs'
-Set-Content $tmpSrc $src -Encoding UTF8
-& $csc /nologo /target:winexe /optimize+ /platform:anycpu "/out:$exe" "/win32icon:$ico" "/win32manifest:$(Join-Path $repo 'launcher\app.manifest')" `
-       /reference:System.Windows.Forms.dll $tmpSrc
-if ($LASTEXITCODE -ne 0) { throw 'Kompilieren fehlgeschlagen.' }
-Remove-Item $tmpSrc -Force
+$target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $env:LOCALAPPDATA 'VMDeploy-build' }
+Push-Location (Join-Path $repo 'app')
+try {
+    cargo build --release --target-dir $target
+    if ($LASTEXITCODE -ne 0) { throw 'cargo build fehlgeschlagen.' }
+} finally { Pop-Location }
+Copy-Item (Join-Path $target 'release\VMDeploy.exe') $exe -Force
 Write-Host "EXE:  $exe"
-
 # ---------- Release-ZIP
 if ($Release) {
     $dist = Join-Path $repo 'dist'; New-Item -ItemType Directory $dist -Force | Out-Null
     $stage = Join-Path $env:TEMP "VMDeploy-$Version"
     if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
     New-Item -ItemType Directory $stage | Out-Null
-    $include = 'VMDeploy.exe', 'VMDeploy.ps1', 'VMDeploy.psm1', 'Invoke-VMDTemplateBuild.ps1', 'Start-VMDeploy.cmd',
+    $include = 'VMDeploy.exe', 'Backend.ps1', 'VMDeploy.ps1', 'VMDeploy.psm1', 'Invoke-VMDTemplateBuild.ps1', 'Start-VMDeploy.cmd',
                'config.json', 'README.md', 'LICENSE', 'Guest', 'Software'
     foreach ($i in $include) { Copy-Item (Join-Path $repo $i) $stage -Recurse }
     $zip = Join-Path $dist "VMDeploy-$Version.zip"
